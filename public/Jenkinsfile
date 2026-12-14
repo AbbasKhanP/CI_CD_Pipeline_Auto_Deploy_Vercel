@@ -25,19 +25,19 @@ node {
             sudo mkdir -p ${appDir}
             sudo chown -R jenkins:jenkins ${appDir}
 
-            rsync -av --delete \
-                --exclude='.git' \
-                --exclude='node_modules' \
-                ./ ${appDir}/
+            rsync -av --delete
+                --exclude='.git'
+                --exclude='node_modules'./ ${appDir}/
 
             cd ${appDir}
 
-            npm install
-            npm run build
+            sudo npm install
+            sudo npm run build
 
-            sudo fuser -k 3000/tcp || true
+            sudo fuser -k 3000/tcp
+            true
 
-            nohup npm start > app.log 2>&1 &
+            npm run start
         """
     }
 }
