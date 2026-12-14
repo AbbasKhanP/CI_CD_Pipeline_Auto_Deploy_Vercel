@@ -1,30 +1,43 @@
-node{
+
+node {
     def appDir = '/var/www/nextjs-app'
 
-    stage('Clean Workspace'){
-        echo 'clearning jenkines workspace'
+    stage('Clean Workspace') {
+        echo 'Cleaning Jenkins workspace'
         deleteDir()
     }
-    stage('clone repo'){
-        echo 'cloning the repo'
+
+    stage('Clone Repository') {
+        echo 'Cloning the repository'
+
         git(
             branch: 'main',
-            url:'https://github.com/AbbasKhanP/CI_CD_Pipeline_Auto_Deploy_Vercel'
+            url: 'https://github.com/AbbasKhanP/CI_CD_Pipeline_Auto_Deploy_Vercel'
         )
     }
-    stage('deploy to ec2'){
-        echo 'deploying to ec2'
+
+    stage('Deploy to EC2') {
+        echo 'Deploying to EC2'
+
         sh """
-           sudo mkdir -p ${appDir}
-           sudo chown -R jenkins:jenkins ${appDir}
+            set -e
 
-           rsync -av --delete --exclude='.git' --exclude='node_modules' ./${appDir}
+            sudo mkdir -p ${appDir}
+            sudo chown -R jenkins:jenkins ${appDir}
 
-           cd ${appDir}
-           sudo npm install
-           sudo npm run build
-           sudo fuser -k 3000/tcp || true
-           npm run starts
+            rsync -av --delete \
+                --exclude='.git' \
+                --exclude='node_modules' \
+                ./ ${appDir}/
+
+            cd ${appDir}
+
+            npm install
+            npm run build
+
+            sudo fuser -k 3000/tcp || true
+
+            nohup npm start > app.log 2>&1 &
         """
     }
 }
